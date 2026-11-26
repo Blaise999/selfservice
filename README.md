@@ -1,10 +1,15 @@
-# Self Service OS — V9.1
+# Self Service OS — V9.2 Windows preview
 
-Native desktop foundation. Launches a bundled splash screen, then opens the authenticated Self Service workspace at the existing production origin. No marketing landing page in the startup flow.
+Native Windows shell for the existing HTTPS workspace. The local five-second splash leads to authentication or workspace, never the marketing page. macOS compilation remains a separate milestone.
+
+## Windows controls
+- Workspace menu: dashboard, Employee Studio, Operations, Voice, Reception management.
+- Application menu: opt-in launch at Windows sign-in, reconnect dashboard (Ctrl+Shift+R), hide to tray, exit.
+- Tray menu restores or navigates to the workspace. Closing the app normally exits; hiding is explicit.
+- Open separate reception terminal launches the same installed executable with --reception, a distinct WebView2 data directory and a restricted navigation allowlist. It starts full-screen with its own pairing flow. Alt+F4 closes it. It is not an OS-enforced kiosk or security boundary against a local Windows administrator; use a dedicated restricted Windows user for unattended deployments. A Windows device still needs a manager-generated pairing code.
 
 ## Development
-Install Node.js 22, stable Rust, and platform prerequisites from https://v2.tauri.app/start/prerequisites/.
-On Windows install MSVC C++ Build Tools and WebView2. On macOS install Xcode command-line tools.
+Install Node.js 22, stable Rust, and platform prerequisites from https://v2.tauri.app/start/prerequisites/. On Windows install MSVC C++ Build Tools and WebView2.
 
 ```sh
 npm install
@@ -13,9 +18,6 @@ npm run dev
 npm run build
 ```
 
-The native shell is a deliberately thin online client: the existing React/Next.js workspace and its HTTP-only session cookies remain on the HTTPS backend. No Supabase service keys, AI keys, or provider secrets belong in the app. Native IPC is not granted to remote pages; top-level navigation is restricted to the bundled splash and approved application routes. Restart the app to retry a failed connection. The public marketing site remains unchanged. The initial native shell has a reconstructed local brand mark; the hosted workspace uses the existing brand assets.
+The cloud workspace retains HttpOnly session cookies; no provider secrets are bundled. Native commands are not exposed to remote pages. Recovery currently consists of explicit reconnect, not offline synchronization. OS notification delivery, push routing, single-instance enforcement, microphone testing, automatic signed updates, signing and actual profile-isolation testing remain pending. No automatic startup is enabled by default. Disable launch at sign-in before uninstalling a preview if it was enabled. Unsigned development builds are not for general customer distribution.
 
-V9.1 is a source milestone. Windows installer/SmartScreen, macOS signing/notarization, native credential storage, tablet/device profile isolation, offline, and physical hardware testing are later milestones. Never use a staff-authenticated app as an unattended kiosk. Existing provider and account limitations from V8 remain. Do not distribute unsigned test builds to customers.
-
-## CI
-The desktop build workflow, if enabled in GitHub Actions, validates the shell and produces unsigned Windows NSIS/MSI and macOS DMG artifacts. Build results must be checked before claiming installers are available. The repository is currently public: never put proprietary backend credentials or production data here.
+The repository is public; no backend credentials or customer data should be committed. GitHub Actions builds unsigned NSIS/MSI and manual macOS DMG artifacts. Check build results before distributing.

@@ -1,6 +1,6 @@
 [package]
 name = "selfservice"
-version = "0.9.1"
+version = "0.9.2"
 edition = "2021"
 description = "Self Service OS desktop client"
 
@@ -8,4 +8,5 @@ description = "Self Service OS desktop client"
 tauri-build = { version = "=2.7.6", features = [] }
 
 [dependencies]
-tauri = { version = "=2.12.7", features = [] }
+tauri = { version = "=2.12.7", features = ["tray-icon"] }
+tauri-plugin-autostart = "=2.7.0"
