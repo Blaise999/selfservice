@@ -1,0 +1,63 @@
+name: Native desktop preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'shell/**'
+      - 'src-tauri/**'
+      - 'assets/**'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/native-desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rust stable
+        run: rustup default stable
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run icons
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build unsigned Windows preview
+        run: npm run tauri -- build --bundles nsis,msi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selfservice-windows-unsigned
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 7
+  macos:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: rustup default stable
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run icons
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - run: npm run tauri -- build --bundles dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selfservice-macos-unsigned
+          path: src-tauri/target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 7
