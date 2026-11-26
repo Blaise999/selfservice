@@ -1,0 +1,19 @@
+{
+  "name": "selfservice-native",
+  "version": "0.9.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "icons": "tauri icon assets/app-icon.svg",
+    "dev": "npm run icons && tauri dev",
+    "build": "npm run icons && tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.11.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
