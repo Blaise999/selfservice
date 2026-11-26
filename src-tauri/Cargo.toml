@@ -5,7 +5,7 @@ edition = "2021"
 description = "Self Service OS desktop client"
 
 [build-dependencies]
-tauri-build = { version = "=2.6.3", features = [] }
+tauri-build = { version = "=2.7.6", features = [] }
 
 [dependencies]
-tauri = { version = "=2.11.5", features = [] }
+tauri = { version = "=2.12.7", features = [] }
