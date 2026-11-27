@@ -21,6 +21,9 @@ targets:
       - path: Shared
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: "2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         PRODUCT_BUNDLE_IDENTIFIER: com.selfservice.os.ipad
         PRODUCT_NAME: SelfService
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STAFF_APP"
@@ -42,6 +45,9 @@ targets:
       - path: Shared
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: "2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         PRODUCT_BUNDLE_IDENTIFIER: com.selfservice.desk.ipad
         PRODUCT_NAME: SelfServiceDesk
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DESK_APP"

@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           for TARGET in SelfService SelfServiceDesk; do
-            xcodebuild -project SelfServicePad.xcodeproj -scheme "$TARGET" -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "build/simulator/$TARGET" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
+            xcodebuild -project SelfServicePad.xcodeproj -scheme "$TARGET" -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "build/simulator/$TARGET" TARGETED_DEVICE_FAMILY=2 CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
           done
       - name: Compile unsigned physical iPad apps
         working-directory: ipad
@@ -47,11 +47,11 @@ jobs:
           set -euo pipefail
           mkdir -p build/unsigned
           for TARGET in SelfService SelfServiceDesk; do
-            xcodebuild -project SelfServicePad.xcodeproj -scheme "$TARGET" -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "build/device/$TARGET" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+            xcodebuild -project SelfServicePad.xcodeproj -scheme "$TARGET" -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "build/device/$TARGET" TARGETED_DEVICE_FAMILY=2 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
             APP="build/device/$TARGET/Build/Products/Release-iphoneos/$TARGET.app"
             test -d "$APP"
             /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
-            test "$(/usr/libexec/PlistBuddy -c 'Print :UIDeviceFamily:0' "$APP/Info.plist")" = 2
+            python3 -c 'import plistlib,sys; p=plistlib.load(open(sys.argv[1],"rb")); print("Device family:",p.get("UIDeviceFamily")); assert p.get("UIDeviceFamily")==[2], "Expected iPad-only device family [2]"' "$APP/Info.plist"
             file "$APP/$TARGET"
             ditto -c -k --sequesterRsrc --keepParent "$APP" "build/unsigned/$TARGET-unsigned-device.zip"
           done
