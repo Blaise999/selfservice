@@ -1,6 +1,6 @@
-# Self Service OS — V9.2 Windows preview
+# Self Service OS — V9.3 desktop preview
 
-Native Windows shell for the existing HTTPS workspace. The local five-second splash leads to authentication or workspace, never the marketing page. macOS compilation remains a separate milestone.
+Native Windows shell for the existing HTTPS workspace. The local five-second splash leads to authentication or workspace, never the marketing page. macOS has a dedicated application menu, Edit commands, menu-bar controls and native build jobs for Apple Silicon and Intel.
 
 ## Windows controls
 - Workspace menu: dashboard, Employee Studio, Operations, Voice, Reception management.
@@ -20,4 +20,7 @@ npm run build
 
 The cloud workspace retains HttpOnly session cookies; no provider secrets are bundled. Native commands are not exposed to remote pages. Recovery currently consists of explicit reconnect, not offline synchronization. OS notification delivery, push routing, single-instance enforcement, microphone testing, automatic signed updates, signing and actual profile-isolation testing remain pending. No automatic startup is enabled by default. Disable launch at sign-in before uninstalling a preview if it was enabled. Unsigned development builds are not for general customer distribution.
 
-The repository is public; no backend credentials or customer data should be committed. GitHub Actions builds unsigned NSIS/MSI and manual macOS DMG artifacts. Check build results before distributing.
+The repository is public; no backend credentials or customer data should be committed. GitHub Actions builds unsigned NSIS/MSI and Apple Silicon and Intel macOS DMG artifacts. Check build results before distributing.
+
+## macOS development preview
+The native GitHub-hosted macOS runners build separate arm64 and x86_64 installers and validate the app bundle and ad-hoc signature. Minimum macOS target: 12.0 (compatibility is not yet device-tested). Microphone permission description is included; actual capture requires testing. Mac reception mode is intentionally unavailable until separate WebKit data-store isolation is implemented. Builds use ad-hoc signing for development, not Developer ID or notarization. Do not disable Gatekeeper to distribute a development build. Before release obtain a Developer ID Application certificate and notarize; test both architectures on actual Macs, including startup, login, editing, microphone and menu-bar behavior.

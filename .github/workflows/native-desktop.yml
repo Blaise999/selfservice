@@ -41,23 +41,45 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   macos:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
-    timeout-minutes: 35
+    name: macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            arch: x64
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: rustup default stable
+      - run: rustup target add ${{ matrix.target }}
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run icons
-      - run: cargo test --manifest-path src-tauri/Cargo.toml
-      - run: npm run tauri -- build --bundles dmg
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
+      - name: Build macOS development DMG
+        run: npm run tauri -- build --target ${{ matrix.target }} --bundles app,dmg
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+      - name: Validate application bundle
+        run: |
+          APP="src-tauri/target/${{ matrix.target }}/release/bundle/macos/Self Service.app"
+          test -d "$APP"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$APP/Contents/Info.plist"
+          file "$APP/Contents/MacOS/selfservice"
+          codesign --verify --deep --strict "$APP"
       - uses: actions/upload-artifact@v4
         with:
-          name: selfservice-macos-unsigned
-          path: src-tauri/target/release/bundle/dmg/*.dmg
+          name: selfservice-macos-${{ matrix.arch }}-development
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14

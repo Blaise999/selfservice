@@ -69,14 +69,34 @@ fn main() {
             let desk = MenuItem::with_id(app, "desk", "Reception management", true, None::<&str>)?;
             let kiosk = MenuItem::with_id(app, "kiosk", "Open separate reception terminal", cfg!(target_os = "windows"), None::<&str>)?;
             let show = MenuItem::with_id(app, "show", "Show Self Service", true, None::<&str>)?;
-            let reload = MenuItem::with_id(app, "reload", "Reconnect workspace", true, Some("Ctrl+Shift+R"))?;
-            let hide = MenuItem::with_id(app, "hide", "Hide to system tray", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Exit Self Service", true, None::<&str>)?;
+            let reload = MenuItem::with_id(app, "reload", "Reconnect workspace", true, Some("CmdOrCtrl+Shift+R"))?;
+            let hide = MenuItem::with_id(app, "hide", if cfg!(target_os = "macos") { "Hide to menu bar" } else { "Hide to system tray" }, true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Exit Self Service", true, if cfg!(target_os = "macos") { Some("Cmd+Q") } else { None })?;
             let sep = PredefinedMenuItem::separator(app)?;
             let workspace = Submenu::with_items(app, "Workspace", true, &[&home,&employees,&operations,&voice,&desk,&sep,&kiosk])?;
             let settings = Submenu::with_items(app, "Application", true, &[&startup,&reload,&hide,&quit])?;
+            #[cfg(not(target_os = "macos"))]
             let menu = Menu::with_items(app, &[&workspace,&settings])?;
+            #[cfg(target_os = "macos")]
+            let menu = {
+                let about = PredefinedMenuItem::about(app, None, None)?;
+                let hide_app = PredefinedMenuItem::hide(app, None)?;
+                let app_menu = Submenu::with_items(app, "Self Service", true, &[&about,&sep,&startup,&hide_app,&quit])?;
+                let undo = PredefinedMenuItem::undo(app, None)?;
+                let redo = PredefinedMenuItem::redo(app, None)?;
+                let cut = PredefinedMenuItem::cut(app, None)?;
+                let copy = PredefinedMenuItem::copy(app, None)?;
+                let paste = PredefinedMenuItem::paste(app, None)?;
+                let select = PredefinedMenuItem::select_all(app, None)?;
+                let edit = Submenu::with_items(app, "Edit", true, &[&undo,&redo,&sep,&cut,&copy,&paste,&select])?;
+                let mac_workspace = Submenu::with_items(app, "Workspace", true, &[&home,&employees,&operations,&voice,&desk,&reload])?;
+                let window = Submenu::with_items(app, "Window", true, &[&show,&hide,&PredefinedMenuItem::minimize(app,None)?,&PredefinedMenuItem::fullscreen(app,None)?])?;
+                Menu::with_items(app, &[&app_menu,&edit,&mac_workspace,&window])?
+            };
+            #[cfg(not(target_os = "macos"))]
             let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&desk,&kiosk,&sep,&startup,&reload,&quit])?;
+            #[cfg(target_os = "macos")]
+            let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&operations,&desk,&sep,&startup,&reload,&quit])?;
             app.set_menu(menu)?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Self Service")
@@ -90,6 +110,8 @@ fn main() {
 
             let mut tray = TrayIconBuilder::new().tooltip("Self Service OS").menu(&tray_menu).show_menu_on_left_click(true);
             if let Some(icon) = app.default_window_icon() { tray = tray.icon(icon.clone()); }
+            #[cfg(target_os = "macos")]
+            { tray = tray.title("selfservice."); }
             tray.build(app)?;
             let startup_item = startup.clone();
             app.on_menu_event(move |app,event| {
@@ -121,8 +143,14 @@ fn main() {
             });
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("Self Service failed to start");
+        .build(tauri::generate_context!())
+        .expect("Self Service failed to start")
+        .run(|app,event| {
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { has_visible_windows: false, .. } = event { reveal(app); }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app,event);
+        });
 }
 #[cfg(test)]
 mod tests {
