@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.selfservice.nativeapp'
+    compileSdk 35
+    defaultConfig {
+        minSdk 26
+        targetSdk 35
+        versionCode 905
+        versionName '0.9.5'
+    }
+    buildFeatures { buildConfig true }
+    flavorDimensions 'mode'
+    productFlavors {
+        staff {
+            dimension 'mode'
+            applicationId 'com.selfservice.os.android'
+            buildConfigField 'boolean', 'DESK', 'false'
+            resValue 'string', 'app_name', 'Self Service'
+        }
+        desk {
+            dimension 'mode'
+            applicationId 'com.selfservice.desk.android'
+            buildConfigField 'boolean', 'DESK', 'true'
+            resValue 'string', 'app_name', 'Self Service Desk'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

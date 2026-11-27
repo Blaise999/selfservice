@@ -16,3 +16,10 @@ ipad/build/
 ipad/Generated/
 ipad/SelfServicePad.xcodeproj/
 ipad/Shared/Assets.xcassets/
+
+# Android generated files
+android/.gradle/
+android/**/build/
+android/local.properties
+*.jks
+*.keystore

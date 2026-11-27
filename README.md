@@ -27,3 +27,6 @@ The native GitHub-hosted macOS runners build separate arm64 and x86_64 installer
 
 ## V9.4 iPadOS
 See [ipad/README.md](ipad/README.md) for the staff and reception targets, cloud Xcode builds and signing limitations. Desktop source remains at V9.3.
+
+## V9.5 Android
+See [android/README.md](android/README.md) for the native staff and reception APKs, preview build and security model. Desktop and iPad projects are unchanged.
