@@ -10,3 +10,9 @@ src-tauri/icons/
 *.key
 *.mobileprovision
 .DS_Store
+
+# iPad generated build products
+ipad/build/
+ipad/Generated/
+ipad/SelfServicePad.xcodeproj/
+ipad/Shared/Assets.xcassets/

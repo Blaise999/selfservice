@@ -24,3 +24,6 @@ The repository is public; no backend credentials or customer data should be comm
 
 ## macOS development preview
 The native GitHub-hosted macOS runners build separate arm64 and x86_64 installers and validate the app bundle and ad-hoc signature. Minimum macOS target: 12.0 (compatibility is not yet device-tested). Microphone permission description is included; actual capture requires testing. Mac reception mode is intentionally unavailable until separate WebKit data-store isolation is implemented. Builds use ad-hoc signing for development, not Developer ID or notarization. Do not disable Gatekeeper to distribute a development build. Before release obtain a Developer ID Application certificate and notarize; test both architectures on actual Macs, including startup, login, editing, microphone and menu-bar behavior.
+
+## V9.4 iPadOS
+See [ipad/README.md](ipad/README.md) for the staff and reception targets, cloud Xcode builds and signing limitations. Desktop source remains at V9.3.

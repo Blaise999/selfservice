@@ -1,0 +1,66 @@
+name: SelfServicePad
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "2"
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    MARKETING_VERSION: "0.9.4"
+    CURRENT_PROJECT_VERSION: "1"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  SelfService:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.selfservice.os.ipad
+        PRODUCT_NAME: SelfService
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STAFF_APP"
+    info:
+      path: Generated/Staff-Info.plist
+      properties:
+        CFBundleDisplayName: Self Service
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Self Service uses your microphone only when you choose to speak to or test an AI employee.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  SelfServiceDesk:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.selfservice.desk.ipad
+        PRODUCT_NAME: SelfServiceDesk
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DESK_APP"
+    info:
+      path: Generated/Desk-Info.plist
+      properties:
+        CFBundleDisplayName: Self Service Desk
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+schemes:
+  SelfService:
+    build:
+      targets:
+        SelfService: all
+  SelfServiceDesk:
+    build:
+      targets:
+        SelfServiceDesk: all
