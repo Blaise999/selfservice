@@ -76,6 +76,8 @@ targets:
     info:
       path: Generated/Phone-Info.plist
       properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: Self Service
         UILaunchScreen: {}
         NSMicrophoneUsageDescription: Self Service uses your microphone only when you choose to speak to or test an AI employee.
