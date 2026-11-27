@@ -1,0 +1,42 @@
+{
+  "channel": "development",
+  "milestone": "0.9.8",
+  "artifacts": [
+    {
+      "filename": "windows-x64-0.9.3-unsigned.zip",
+      "run": 45948824449,
+      "id": 15175702794,
+      "sha256": "a9ad8f5d235ddce6698ace1e5c7dde08d972e58e20802b2cd9eaac5727581fc4"
+    },
+    {
+      "filename": "macos-x64-0.9.3-development.zip",
+      "run": 45948824449,
+      "id": 15175548472,
+      "sha256": "4d0ad9e8d87ced1c6302b84066b9eb62fe6cde7142ff7c1bdcbce15f8528e398"
+    },
+    {
+      "filename": "macos-arm64-0.9.3-development.zip",
+      "run": 45948824449,
+      "id": 15175269867,
+      "sha256": "f9142446054401be76ea7be9ec6bc76049c14cd89a117ef101ae5cdae0280cbf"
+    },
+    {
+      "filename": "ipad-0.9.4-unsigned-device.zip",
+      "run": 45971524232,
+      "id": 15185827186,
+      "sha256": "26ab8c315bd8409d93c0c2a543f3492140e4fd5a21fe2614f218e22de4bdecec"
+    },
+    {
+      "filename": "ipad-0.9.4-simulator.zip",
+      "run": 45971524232,
+      "id": 15186115674,
+      "sha256": "06ae117bc87c7ccf6592c72e1bb6e7d14f3b3888c52dc0945312b2eda9533a68"
+    },
+    {
+      "filename": "android-0.9.5-debug.zip",
+      "run": 45975423900,
+      "id": 15186827205,
+      "sha256": "f6a667f8394f765e3de061e3da62d432c825db1e5e2d48340a0acd71d2ad59d0"
+    }
+  ]
+}

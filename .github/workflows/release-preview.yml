@@ -1,0 +1,58 @@
+name: Prepare V9.8 release draft
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'releases/preview-0.9.8.json'
+      - 'releases/preview-notes.md'
+      - '.github/workflows/release-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: release-preview-0.9.8
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Retrieve and verify selected successful build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-out
+          jq -c '.artifacts[]' releases/preview-0.9.8.json | while IFS= read -r entry; do
+            run="$(jq -r '.run' <<< "$entry")"
+            id="$(jq -r '.id' <<< "$entry")"
+            file="$(jq -r '.filename' <<< "$entry")"
+            sha="$(jq -r '.sha256' <<< "$entry")"
+            [[ "$file" =~ ^[a-zA-Z0-9._-]+\.zip$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ ]]
+            test "$(gh api "repos/$GH_REPO/actions/runs/$run" --jq .conclusion)" = success
+            gh api "repos/$GH_REPO/actions/runs/$run/artifacts" | jq -e --argjson id "$id" --arg sha "sha256:$sha" '.artifacts[] | select(.id==$id and .expired==false and .digest==$sha)' > /dev/null
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "release-out/$file"
+            printf '%s  %s\n' "$sha" "$file" >> release-out/SHA256SUMS
+          done
+          (cd release-out && sha256sum -c SHA256SUMS)
+          cp releases/preview-0.9.8.json release-out/manifest.json
+      - name: Prepare private draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.9.8-preview
+          if gh release view "$tag" --json isDraft > "$RUNNER_TEMP/release-state.json" 2>/dev/null; then
+            test "$(jq -r .isDraft "$RUNNER_TEMP/release-state.json")" = true
+          else
+            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "Self Service 0.9.8 — development preview" --notes-file releases/preview-notes.md
+          fi
+          gh release upload "$tag" release-out/* --clobber
+          gh release view "$tag" --json isDraft,isPrerelease,assets,url
