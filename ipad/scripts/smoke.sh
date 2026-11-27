@@ -6,7 +6,9 @@ UDID="$(xcrun simctl list devices available -j | python3 -c 'import sys,json; d=
 test -n "$UDID" || { echo 'No iPad simulator found'; exit 1; }
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
-xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState unplugged --batteryLevel 100
+if ! xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --batteryState discharging --batteryLevel 100; then
+  echo "::warning::Cosmetic status bar override unavailable; continuing with actual runtime checks"
+fi
 for NAME in SelfService SelfServiceDesk; do
   APP="build/simulator/$NAME/Build/Products/Debug-iphonesimulator/$NAME.app"
   ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")"
