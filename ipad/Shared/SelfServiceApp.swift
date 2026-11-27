@@ -3,6 +3,11 @@ import UIKit
 import WebKit
 
 private let purple = Color(red: 98/255, green: 0, blue: 238/255)
+#if PHONE_APP
+private let clientVersion = "0.9.9"
+#else
+private let clientVersion = "0.9.4"
+#endif
 private let ink = Color(red: 23/255, green: 19/255, blue: 29/255)
 
 @main
@@ -57,7 +62,7 @@ struct SplashView: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }.opacity(phase >= 3 ? 1 : 0)
                     Spacer().frame(height: max(22, geo.size.height * 0.1))
-                    Text((mode == .desk ? "SELF SERVICE DESK" : "SELF SERVICE OS") + "   ·   0.9.4")
+                    Text((mode == .desk ? "SELF SERVICE DESK" : "SELF SERVICE OS") + "   ·   " + clientVersion)
                         .font(.system(size: 11, weight: .medium)).tracking(1.6).foregroundStyle(.secondary)
                 }.padding(.bottom, 24)
             }
@@ -72,6 +77,7 @@ struct WorkspaceWeb: UIViewRepresentable {
 struct RootView: View {
     let mode: AppMode
     @StateObject private var model: WorkspaceModel
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var stage = 0
@@ -153,7 +159,7 @@ struct RootView: View {
         HStack(spacing: 12) {
             HStack(spacing: 2) {
                 BrandMark().scaleEffect(0.5).frame(width: 42, height: 42)
-                Text("selfservice.").font(.system(size: 20, weight: .bold)).tracking(-0.9).foregroundStyle(ink)
+                if horizontalSizeClass != .compact { Text("selfservice.").font(.system(size: 20, weight: .bold)).tracking(-0.9).foregroundStyle(ink) } else { Text("selfservice.").font(.system(size: 17, weight: .bold)).tracking(-0.8).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.7) }
             }.accessibilityIdentifier("staffToolbar")
             Spacer()
             Menu {
@@ -162,9 +168,11 @@ struct RootView: View {
                 Button("Voice", systemImage: "waveform") { pendingPath = "/voice" }
                 Button("Operations", systemImage: "tray") { pendingPath = "/operations" }
                 Button("Reception management", systemImage: "person.crop.rectangle") { pendingPath = "/desk/manage" }
+                Button("Device Centre", systemImage: "ipad.and.iphone") { pendingPath = "/desk/manage?devices=1" }
+                Button("Badges and scan codes", systemImage: "qrcode") { pendingPath = "/desk/manage?hardware=1" }
                 Button("Sign in", systemImage: "person.circle") { pendingPath = "/login" }
             } label: {
-                Label("Workspace", systemImage: "square.grid.2x2").font(.subheadline.weight(.semibold)).padding(9)
+                if horizontalSizeClass == .compact { Image(systemName: "square.grid.2x2").font(.system(size: 20, weight: .semibold)).frame(width: 44, height: 44).accessibilityLabel("Workspace navigation") } else { Label("Workspace", systemImage: "square.grid.2x2").font(.subheadline.weight(.semibold)).padding(9) }
             }.accessibilityIdentifier("workspaceMenu")
             Button { pendingPath = model.currentURL?.path == "/ai" ? "/ai?studio=1" : (model.currentURL?.path ?? "/dashboard") } label: {
                 Image(systemName: "arrow.clockwise").font(.system(size: 20, weight: .medium)).frame(width: 44, height: 44)

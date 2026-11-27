@@ -61,7 +61,33 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  SelfServicePhone:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.9.9"
+        PRODUCT_BUNDLE_IDENTIFIER: com.selfservice.os.iphone
+        PRODUCT_NAME: SelfServicePhone
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) STAFF_APP PHONE_APP"
+    info:
+      path: Generated/Phone-Info.plist
+      properties:
+        CFBundleDisplayName: Self Service
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Self Service uses your microphone only when you choose to speak to or test an AI employee.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
 schemes:
+  SelfServicePhone:
+    build:
+      targets:
+        SelfServicePhone: all
   SelfService:
     build:
       targets:

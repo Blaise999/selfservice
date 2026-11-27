@@ -24,3 +24,6 @@ CI executes route and microphone policy tests, builds both targets for simulator
 
 ## Before distribution
 Test real company registration/email verification, staff session persistence, device pairing and revocation, check-in and management queue, portrait/landscape/Split View, microphone capture, sleep/resume, offline interruption, keyboard and VoiceOver. Verify the data stores on physical devices. Test pairing with a dedicated device; the OS-level restrictions must be configured by the business. Do not enter production customer data in CI. Verify provider licensing, privacy declarations and App Review requirements for the hosted workspace. Native push, fully offline operations, production Apple signing, TestFlight, and App Store review remain future work.
+
+## V9.9 iPhone staff preview
+The SelfServicePhone scheme targets iPhone (iOS 17+) with a compact native toolbar and the shared staff security policy. It is intentionally a separate staff-only bundle, com.selfservice.os.iphone, version 0.9.9. CI builds and launches the simulator app and compiles an unsigned hardware bundle. The unsigned bundle is not installable on an iPhone without Apple signing and provisioning. For immediate device viewing, use the hosted /mobile home-screen preview. No offline features, TestFlight or public App Store release yet.

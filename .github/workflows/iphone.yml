@@ -1,0 +1,71 @@
+name: iPhone V9.9 preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ipad/Shared/**'
+      - 'ipad/project.yml'
+      - '.github/workflows/iphone.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: ipad
+    steps:
+      - uses: actions/checkout@v5
+      - name: Configure Xcode
+        run: |
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          mkdir -p build/phone
+          swiftc Shared/RoutePolicy.swift Tests/PolicyTests.swift -o build/phone/policy-tests
+          build/phone/policy-tests
+          swift scripts/icons.swift Shared
+          xcodegen generate --spec project.yml
+      - name: Compile iPhone simulator and unsigned device apps
+        run: |
+          set -euo pipefail
+          xcodebuild -project SelfServicePad.xcodeproj -scheme SelfServicePhone -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/phone/sim TARGETED_DEVICE_FAMILY=1 CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
+          xcodebuild -project SelfServicePad.xcodeproj -scheme SelfServicePhone -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/phone/device TARGETED_DEVICE_FAMILY=1 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          APP=build/phone/device/Build/Products/Release-iphoneos/SelfServicePhone.app
+          python3 -c 'import plistlib,sys; p=plistlib.load(open(sys.argv[1],"rb")); assert p["UIDeviceFamily"]==[1]; assert p["CFBundleIdentifier"]=="com.selfservice.os.iphone"; assert p["CFBundleShortVersionString"]=="0.9.9"; assert p["NSMicrophoneUsageDescription"]; print("iPhone target verified")' "$APP/Info.plist"
+          mkdir -p build/phone/artifacts
+          ditto -c -k --sequesterRsrc --keepParent "$APP" build/phone/artifacts/SelfServicePhone-unsigned-device.zip
+          ditto -c -k --sequesterRsrc --keepParent build/phone/sim/Build/Products/Debug-iphonesimulator/SelfServicePhone.app build/phone/artifacts/SelfServicePhone-simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selfservice-iphone-0.9.9-development
+          path: ipad/build/phone/artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 14
+      - name: Launch on iPhone simulator
+        run: |
+          set -euo pipefail
+          mkdir -p build/phone/smoke
+          UDID="$(xcrun simctl list devices available -j | python3 -c 'import sys,json; d=json.load(sys.stdin)["devices"]; a=[v for rt in sorted(d,reverse=True) for v in d[rt] if v.get("isAvailable") and v["name"].startswith("iPhone")]; print(a[0]["udid"] if a else "")')"
+          test -n "$UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/phone/sim/Build/Products/Debug-iphonesimulator/SelfServicePhone.app
+          xcrun simctl launch --terminate-running-process "$UDID" com.selfservice.os.iphone
+          sleep 2
+          xcrun simctl io "$UDID" screenshot build/phone/smoke/splash.png
+          sleep 8
+          xcrun simctl io "$UDID" screenshot build/phone/smoke/workspace.png
+          xcrun simctl terminate "$UDID" com.selfservice.os.iphone
+          xcrun simctl shutdown "$UDID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selfservice-iphone-0.9.9-smoke
+          path: ipad/build/phone/smoke/
+          if-no-files-found: warn
+          retention-days: 14
