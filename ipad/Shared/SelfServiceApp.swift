@@ -3,11 +3,7 @@ import UIKit
 import WebKit
 
 private let purple = Color(red: 98/255, green: 0, blue: 238/255)
-#if PHONE_APP
-private let clientVersion = "0.9.9"
-#else
-private let clientVersion = "0.9.4"
-#endif
+private let clientVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.10.10"
 private let ink = Color(red: 23/255, green: 19/255, blue: 29/255)
 
 @main
@@ -164,17 +160,31 @@ struct RootView: View {
             Spacer()
             Menu {
                 Button("Workspace", systemImage: "square.grid.2x2") { pendingPath = "/dashboard" }
-                Button("Employee Studio", systemImage: "person.2") { pendingPath = "/ai?studio=1" }
-                Button("Voice", systemImage: "waveform") { pendingPath = "/voice" }
-                Button("Operations", systemImage: "tray") { pendingPath = "/operations" }
-                Button("Reception management", systemImage: "person.crop.rectangle") { pendingPath = "/desk/manage" }
-                Button("Device Centre", systemImage: "ipad.and.iphone") { pendingPath = "/desk/manage?devices=1" }
-                Button("Badges and scan codes", systemImage: "qrcode") { pendingPath = "/desk/manage?hardware=1" }
+                Section("Digital Workforce") {
+                    Button("AI Employee Studio", systemImage: "person.2") { pendingPath = "/ai" }
+                    Button("Company Knowledge", systemImage: "book") { pendingPath = "/ai?learning=1" }
+                    Button("Employee Actions", systemImage: "checkmark.circle") { pendingPath = "/ai?actions=1" }
+                    Button("Voice Practice", systemImage: "waveform") { pendingPath = "/voice" }
+                    Button("Voice & Personality", systemImage: "waveform.path") { pendingPath = "/voice?regional=1" }
+                    Button("Telephone Centre", systemImage: "phone") { pendingPath = "/voice?phone=1" }
+                }
+                Section("Business Operations") {
+                    Button("Operations", systemImage: "tray") { pendingPath = "/operations" }
+                    Button("Unified Communications", systemImage: "bubble.left.and.bubble.right") { pendingPath = "/operations?communications=1" }
+                    Button("Business Integrations", systemImage: "link") { pendingPath = "/connect" }
+                    Button("Customer Memory", systemImage: "person.crop.circle") { pendingPath = "/memory" }
+                    Button("Performance & Analytics", systemImage: "chart.bar") { pendingPath = "/performance" }
+                }
+                Section("Reception & Devices") {
+                    Button("Reception Management", systemImage: "person.crop.rectangle") { pendingPath = "/desk/manage" }
+                    Button("Device Centre", systemImage: "ipad.and.iphone") { pendingPath = "/desk/manage?devices=1" }
+                    Button("Badges & Scan Codes", systemImage: "qrcode") { pendingPath = "/desk/manage?hardware=1" }
+                }
                 Button("Sign in", systemImage: "person.circle") { pendingPath = "/login" }
             } label: {
                 if horizontalSizeClass == .compact { Image(systemName: "square.grid.2x2").font(.system(size: 20, weight: .semibold)).frame(width: 44, height: 44).accessibilityLabel("Workspace navigation") } else { Label("Workspace", systemImage: "square.grid.2x2").font(.subheadline.weight(.semibold)).padding(9) }
             }.accessibilityIdentifier("workspaceMenu")
-            Button { pendingPath = model.currentURL?.path == "/ai" ? "/ai?studio=1" : (model.currentURL?.path ?? "/dashboard") } label: {
+            Button { pendingPath = RoutePolicy.reconnectPath(model.currentURL) } label: {
                 Image(systemName: "arrow.clockwise").font(.system(size: 20, weight: .medium)).frame(width: 44, height: 44)
             }.accessibilityLabel("Reconnect workspace")
         }.padding(.horizontal, 14).padding(.vertical, 6).foregroundStyle(purple).background(.white)

@@ -59,7 +59,7 @@ final class WorkspaceModel: NSObject, ObservableObject, WKNavigationDelegate, WK
     func openHome() { open(mode.home) }
     func reconnect() {
         // Always issue a fresh GET; never automatically replay a form submission.
-        if let u = lastSafeURL, RoutePolicy.allows(u, mode: mode) { load(u) }
+        if let u = lastSafeURL, RoutePolicy.allows(u, mode: mode), u.path != "/auth/confirm" { load(u) }
         else { openHome() }
     }
     private func load(_ url: URL) {

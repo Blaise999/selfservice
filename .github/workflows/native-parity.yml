@@ -1,0 +1,26 @@
+name: Native V10.10 parity checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'shell/**'
+      - 'src-tauri/**'
+      - 'ipad/**'
+      - 'android/**'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/native-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node tests/check-live-routes.mjs

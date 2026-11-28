@@ -1,4 +1,11 @@
-# Self Service OS — V9.3 desktop preview
+# Self Service OS — V10.10 app-first preview
+
+Windows, macOS, iPhone, iPad and Android use the same authenticated cloud workspace. V10.10 brings the full V10 module navigation into every staff client. The desktop and mobile apps are native shells rendering shared hosted business screens; no duplicate customer data or AI provider credentials are bundled. Native device pairing and separate reception apps remain restricted.
+
+See [native parity and release gates](docs/native-parity.md).
+
+## Previous preview notes
+
 
 Native Windows shell for the existing HTTPS workspace. The local five-second splash leads to authentication or workspace, never the marketing page. macOS has a dedicated application menu, Edit commands, menu-bar controls and native build jobs for Apple Silicon and Intel.
 

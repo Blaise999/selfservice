@@ -3,11 +3,14 @@ import Foundation
     static func main() {
         let staff = AppMode.staff, desk = AppMode.desk, origin = RoutePolicy.origin
         func expect(_ ok: @autoclosure () -> Bool, _ message: String) { precondition(ok(), message) }
-        for route in ["/dashboard", "/login", "/onboarding", "/auth/confirm", "/ai?studio=1", "/voice", "/operations", "/desk/manage"] {
+        for route in ["/dashboard", "/login", "/onboarding", "/auth/confirm", "/ai", "/ai?learning=1", "/ai?actions=1", "/voice", "/voice?regional=1", "/voice?phone=1", "/operations", "/operations?communications=1", "/connect", "/memory", "/performance", "/desk/manage", "/desk/manage?devices=1", "/desk/manage?hardware=1"] {
             let u = URL(string: origin + route)!
             expect(RoutePolicy.allows(u, mode: staff), "staff route denied: " + route)
             expect(!RoutePolicy.allows(u, mode: desk), "desk opened staff route: " + route)
         }
+        expect(RoutePolicy.reconnectPath(URL(string: origin + "/ai?actions=1")!) == "/ai?actions=1", "reconnect lost module")
+        expect(RoutePolicy.reconnectPath(URL(string: origin + "/auth/confirm?token=fixture")!) == "/dashboard", "replayed auth confirmation")
+        expect(RoutePolicy.reconnectPath(URL(string: "https://example.com/memory")!) == "/dashboard", "unsafe reconnect")
         expect(RoutePolicy.url("/desk", mode: desk) != nil, "desk home denied")
         expect(RoutePolicy.url("/desk", mode: staff) == nil, "staff opened public terminal")
         for bad in [origin, origin + "/", origin + "/api/v4/workspace", origin + "/%64esk", "http://selfservice-nine.vercel.app/desk", "https://selfservice-nine.vercel.app.evil.test/desk", "https://selfservice-nine.vercel.app:444/desk", "https://user@selfservice-nine.vercel.app/desk", "file:///desk"] {

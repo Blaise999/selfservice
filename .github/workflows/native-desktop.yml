@@ -1,4 +1,4 @@
-name: Native desktop preview
+name: Native desktop V10.10 preview
 on:
   push:
     branches: [main]
@@ -34,7 +34,7 @@ jobs:
         run: npm run tauri -- build --bundles nsis,msi
       - uses: actions/upload-artifact@v4
         with:
-          name: selfservice-windows-unsigned
+          name: selfservice-windows-0.10.10-unsigned
           path: |
             src-tauri/target/release/bundle/nsis/*.exe
             src-tauri/target/release/bundle/msi/*.msi
@@ -79,7 +79,7 @@ jobs:
           codesign --verify --deep --strict "$APP"
       - uses: actions/upload-artifact@v4
         with:
-          name: selfservice-macos-${{ matrix.arch }}-development
+          name: selfservice-macos-${{ matrix.arch }}-0.10.10-development
           path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14

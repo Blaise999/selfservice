@@ -6,7 +6,7 @@ import java.util.Set;
 final class RoutePolicy {
     static final String HOST = "selfservice-nine.vercel.app";
     static final String ORIGIN = "https://" + HOST;
-    static final Set<String> STAFF = new HashSet<>(Arrays.asList("/dashboard","/login","/onboarding","/auth/confirm","/admin","/ai","/voice","/desk/manage","/operations"));
+    static final Set<String> STAFF = new HashSet<>(Arrays.asList("/dashboard","/login","/onboarding","/auth/confirm","/admin","/ai","/voice","/desk/manage","/operations","/connect","/memory","/performance"));
     static String home(boolean desk) { return ORIGIN + (desk ? "/desk" : "/dashboard"); }
     static boolean trusted(URI u) {
         return "https".equals(u.getScheme()) && HOST.equals(u.getHost()) &&

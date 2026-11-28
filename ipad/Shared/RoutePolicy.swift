@@ -19,7 +19,7 @@ enum RoutePolicy {
     static let origin = "https://" + host
     static let staffPaths: Set<String> = [
         "/dashboard", "/login", "/onboarding", "/auth/confirm", "/admin",
-        "/ai", "/voice", "/desk/manage", "/operations"
+        "/ai", "/voice", "/desk/manage", "/operations", "/connect", "/memory", "/performance"
     ]
     static func allows(_ url: URL, mode: AppMode) -> Bool {
         guard let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -32,6 +32,11 @@ enum RoutePolicy {
     static func url(_ path: String, mode: AppMode) -> URL? {
         guard path.hasPrefix("/"), let u = URL(string: origin + path), allows(u, mode: mode) else { return nil }
         return u
+    }
+    static func reconnectPath(_ url: URL?) -> String {
+        guard let url, allows(url, mode: .staff), url.path != "/auth/confirm",
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return "/dashboard" }
+        return components.percentEncodedPath + (components.percentEncodedQuery.map { "?" + $0 } ?? "")
     }
     static func permitsMicrophone(mode: AppMode, scheme: String, host: String, port: Int, mainFrame: Bool) -> Bool {
         mode.permitsMicrophone && scheme == "https" && host == self.host &&

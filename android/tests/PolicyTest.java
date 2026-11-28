@@ -3,7 +3,7 @@ public class PolicyTest {
     static void check(boolean ok,String m){if(!ok)throw new AssertionError(m);}
     public static void main(String[] args){
         String o=RoutePolicy.ORIGIN;
-        for(String p:new String[]{"/dashboard","/login","/onboarding","/auth/confirm","/ai?studio=1","/voice","/desk/manage","/operations"}){
+        for(String p:new String[]{"/dashboard","/login","/onboarding","/auth/confirm","/ai","/ai?learning=1","/ai?actions=1","/voice","/voice?regional=1","/voice?phone=1","/operations","/operations?communications=1","/connect","/memory","/performance","/desk/manage","/desk/manage?devices=1","/desk/manage?hardware=1"}){
             check(RoutePolicy.allows(o+p,false),"Staff denied: "+p);check(!RoutePolicy.allows(o+p,true),"Desk allowed staff: "+p);
         }
         check(RoutePolicy.allows(o+"/desk",true),"Desk denied");check(!RoutePolicy.allows(o+"/desk",false),"Staff allowed Desk");

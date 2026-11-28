@@ -1,0 +1,90 @@
+{
+  "version": "0.10.10",
+  "origin": "https://selfservice-nine.vercel.app",
+  "modules": [
+    {
+      "id": "employees",
+      "label": "AI Employee Studio",
+      "path": "/ai",
+      "icon": "person.2"
+    },
+    {
+      "id": "knowledge",
+      "label": "Company Knowledge",
+      "path": "/ai?learning=1",
+      "icon": "book"
+    },
+    {
+      "id": "actions",
+      "label": "Employee Actions",
+      "path": "/ai?actions=1",
+      "icon": "checkmark.circle"
+    },
+    {
+      "id": "voice",
+      "label": "Voice Practice",
+      "path": "/voice",
+      "icon": "waveform"
+    },
+    {
+      "id": "regional",
+      "label": "Voice & Personality",
+      "path": "/voice?regional=1",
+      "icon": "waveform.path"
+    },
+    {
+      "id": "phone",
+      "label": "Telephone Centre",
+      "path": "/voice?phone=1",
+      "icon": "phone"
+    },
+    {
+      "id": "operations",
+      "label": "Operations",
+      "path": "/operations",
+      "icon": "tray"
+    },
+    {
+      "id": "communications",
+      "label": "Unified Communications",
+      "path": "/operations?communications=1",
+      "icon": "bubble.left.and.bubble.right"
+    },
+    {
+      "id": "connect",
+      "label": "Business Integrations",
+      "path": "/connect",
+      "icon": "link"
+    },
+    {
+      "id": "memory",
+      "label": "Customer Memory",
+      "path": "/memory",
+      "icon": "person.crop.circle"
+    },
+    {
+      "id": "performance",
+      "label": "Performance & Analytics",
+      "path": "/performance",
+      "icon": "chart.bar"
+    },
+    {
+      "id": "desk",
+      "label": "Reception Management",
+      "path": "/desk/manage",
+      "icon": "person.crop.rectangle"
+    },
+    {
+      "id": "devices",
+      "label": "Device Centre",
+      "path": "/desk/manage?devices=1",
+      "icon": "ipad.and.iphone"
+    },
+    {
+      "id": "hardware",
+      "label": "Badges & Scan Codes",
+      "path": "/desk/manage?hardware=1",
+      "icon": "qrcode"
+    }
+  ]
+}

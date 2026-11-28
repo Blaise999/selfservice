@@ -17,7 +17,7 @@ fn remote(url: &Url) -> bool {
 }
 fn allowed_staff(url: &Url) -> bool {
     if local(url) { return matches!(url.path(), "/" | "/index.html"); }
-    remote(url) && matches!(url.path(), "/dashboard" | "/login" | "/onboarding" | "/auth/confirm" | "/admin" | "/ai" | "/voice" | "/desk/manage" | "/operations")
+    remote(url) && matches!(url.path(), "/dashboard" | "/login" | "/onboarding" | "/auth/confirm" | "/admin" | "/ai" | "/voice" | "/desk/manage" | "/operations" | "/connect" | "/memory" | "/performance")
 }
 fn allowed_reception(url: &Url) -> bool {
     if local(url) { return url.path() == "/reception.html"; }
@@ -37,6 +37,17 @@ fn navigate(app: &AppHandle, path: &str) {
             }
         }
     }
+}
+fn reconnect(app: &AppHandle) {
+    reveal(app);
+    if let Some(w) = app.get_webview_window("main") {
+        if let Ok(url) = w.url() {
+            if remote(&url) && allowed_staff(&url) && url.path() != "/auth/confirm" {
+                if w.navigate(url).is_ok() { return; }
+            }
+        }
+    }
+    navigate(app, "/dashboard");
 }
 fn main() {
     let reception = cfg!(target_os = "windows") && std::env::args_os().any(|a| a == "--reception");
@@ -64,16 +75,29 @@ fn main() {
             let startup = CheckMenuItem::with_id(app, "startup", "Launch at sign-in", true, enabled, None::<&str>)?;
             let home = MenuItem::with_id(app, "home", "Workspace", true, None::<&str>)?;
             let employees = MenuItem::with_id(app, "employees", "AI Employee Studio", true, None::<&str>)?;
-            let operations = MenuItem::with_id(app, "operations", "Inbox, Office & Sales", true, None::<&str>)?;
-            let voice = MenuItem::with_id(app, "voice", "Voice", true, None::<&str>)?;
-            let desk = MenuItem::with_id(app, "desk", "Reception management", true, None::<&str>)?;
+            let knowledge = MenuItem::with_id(app, "knowledge", "Company Knowledge", true, None::<&str>)?;
+            let actions = MenuItem::with_id(app, "actions", "Employee Actions", true, None::<&str>)?;
+            let voice = MenuItem::with_id(app, "voice", "Voice Practice", true, None::<&str>)?;
+            let regional = MenuItem::with_id(app, "regional", "Voice & Personality", true, None::<&str>)?;
+            let phone = MenuItem::with_id(app, "phone", "Telephone Centre", true, None::<&str>)?;
+            let operations = MenuItem::with_id(app, "operations", "Operations", true, None::<&str>)?;
+            let communications = MenuItem::with_id(app, "communications", "Unified Communications", true, None::<&str>)?;
+            let connect = MenuItem::with_id(app, "connect", "Business Integrations", true, None::<&str>)?;
+            let memory = MenuItem::with_id(app, "memory", "Customer Memory", true, None::<&str>)?;
+            let performance = MenuItem::with_id(app, "performance", "Performance & Analytics", true, None::<&str>)?;
+            let desk = MenuItem::with_id(app, "desk", "Reception Management", true, None::<&str>)?;
+            let devices = MenuItem::with_id(app, "devices", "Device Centre", true, None::<&str>)?;
+            let hardware = MenuItem::with_id(app, "hardware", "Badges & Scan Codes", true, None::<&str>)?;
             let kiosk = MenuItem::with_id(app, "kiosk", "Open separate reception terminal", cfg!(target_os = "windows"), None::<&str>)?;
             let show = MenuItem::with_id(app, "show", "Show Self Service", true, None::<&str>)?;
             let reload = MenuItem::with_id(app, "reload", "Reconnect workspace", true, Some("CmdOrCtrl+Shift+R"))?;
             let hide = MenuItem::with_id(app, "hide", if cfg!(target_os = "macos") { "Hide to menu bar" } else { "Hide to system tray" }, true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Exit Self Service", true, if cfg!(target_os = "macos") { Some("Cmd+Q") } else { None })?;
             let sep = PredefinedMenuItem::separator(app)?;
-            let workspace = Submenu::with_items(app, "Workspace", true, &[&home,&employees,&operations,&voice,&desk,&sep,&kiosk])?;
+            let workforce = Submenu::with_items(app, "Digital Workforce", true, &[&employees,&knowledge,&actions,&voice,&regional,&phone])?;
+            let business = Submenu::with_items(app, "Business Operations", true, &[&operations,&communications,&connect,&memory,&performance])?;
+            let reception_menu = Submenu::with_items(app, "Reception & Devices", true, &[&desk,&devices,&hardware,&kiosk])?;
+            let workspace = Submenu::with_items(app, "Workspace", true, &[&home,&workforce,&business,&reception_menu])?;
             let settings = Submenu::with_items(app, "Application", true, &[&startup,&reload,&hide,&quit])?;
             #[cfg(not(target_os = "macos"))]
             let menu = Menu::with_items(app, &[&workspace,&settings])?;
@@ -89,14 +113,14 @@ fn main() {
                 let paste = PredefinedMenuItem::paste(app, None)?;
                 let select = PredefinedMenuItem::select_all(app, None)?;
                 let edit = Submenu::with_items(app, "Edit", true, &[&undo,&redo,&sep,&cut,&copy,&paste,&select])?;
-                let mac_workspace = Submenu::with_items(app, "Workspace", true, &[&home,&employees,&operations,&voice,&desk,&reload])?;
+                let mac_workspace = Submenu::with_items(app, "Workspace", true, &[&home,&workforce,&business,&reception_menu,&reload])?;
                 let window = Submenu::with_items(app, "Window", true, &[&show,&hide,&PredefinedMenuItem::minimize(app,None)?,&PredefinedMenuItem::fullscreen(app,None)?])?;
                 Menu::with_items(app, &[&app_menu,&edit,&mac_workspace,&window])?
             };
             #[cfg(not(target_os = "macos"))]
-            let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&desk,&kiosk,&sep,&startup,&reload,&quit])?;
+            let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&communications,&actions,&performance,&desk,&kiosk,&sep,&startup,&reload,&quit])?;
             #[cfg(target_os = "macos")]
-            let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&operations,&desk,&sep,&startup,&reload,&quit])?;
+            let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&communications,&actions,&performance,&desk,&sep,&startup,&reload,&quit])?;
             app.set_menu(menu)?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Self Service")
@@ -116,11 +140,22 @@ fn main() {
             let startup_item = startup.clone();
             app.on_menu_event(move |app,event| {
                 match event.id.as_ref() {
-                    "home" | "reload" => navigate(app,"/dashboard"),
-                    "employees" => navigate(app,"/ai?studio=1"),
-                    "operations" => navigate(app,"/operations"),
+                    "home" => navigate(app,"/dashboard"),
+                    "reload" => reconnect(app),
+                    "employees" => navigate(app,"/ai"),
+                    "knowledge" => navigate(app,"/ai?learning=1"),
+                    "actions" => navigate(app,"/ai?actions=1"),
                     "voice" => navigate(app,"/voice"),
+                    "regional" => navigate(app,"/voice?regional=1"),
+                    "phone" => navigate(app,"/voice?phone=1"),
+                    "operations" => navigate(app,"/operations"),
+                    "communications" => navigate(app,"/operations?communications=1"),
+                    "connect" => navigate(app,"/connect"),
+                    "memory" => navigate(app,"/memory"),
+                    "performance" => navigate(app,"/performance"),
                     "desk" => navigate(app,"/desk/manage"),
+                    "devices" => navigate(app,"/desk/manage?devices=1"),
+                    "hardware" => navigate(app,"/desk/manage?hardware=1"),
                     "show" => reveal(app),
                     "hide" => { if let Some(w)=app.get_webview_window("main") { let _=w.hide(); } },
                     "quit" => app.exit(0),
@@ -157,8 +192,9 @@ mod tests {
     use super::*;
     #[test]
     fn staff_routes_are_restricted() {
+        for s in ["https://selfservice-nine.vercel.app/ai","https://selfservice-nine.vercel.app/ai?learning=1","https://selfservice-nine.vercel.app/ai?actions=1","https://selfservice-nine.vercel.app/voice","https://selfservice-nine.vercel.app/voice?regional=1","https://selfservice-nine.vercel.app/voice?phone=1","https://selfservice-nine.vercel.app/operations","https://selfservice-nine.vercel.app/operations?communications=1","https://selfservice-nine.vercel.app/connect","https://selfservice-nine.vercel.app/memory","https://selfservice-nine.vercel.app/performance","https://selfservice-nine.vercel.app/desk/manage","https://selfservice-nine.vercel.app/desk/manage?devices=1","https://selfservice-nine.vercel.app/desk/manage?hardware=1"] { let u=Url::parse(s).unwrap(); assert!(allowed_staff(&u),"{s}"); assert!(!allowed_reception(&u),"{s}"); }
         for s in ["https://selfservice-nine.vercel.app/dashboard","https://selfservice-nine.vercel.app/login","https://selfservice-nine.vercel.app/ai?studio=1","tauri://localhost/index.html","http://tauri.localhost/index.html"] {assert!(allowed_staff(&Url::parse(s).unwrap()),"{s}");}
-        for s in ["https://selfservice-nine.vercel.app/","https://selfservice-nine.vercel.app.evil.test/dashboard","http://selfservice-nine.vercel.app/dashboard","https://selfservice-nine.vercel.app:444/dashboard","https://example.com/login","file:///etc/passwd","https://selfservice-nine.vercel.app/desk","tauri://localhost/reception.html"] {assert!(!allowed_staff(&Url::parse(s).unwrap()),"{s}");}
+        for s in ["https://selfservice-nine.vercel.app/","https://selfservice-nine.vercel.app.evil.test/dashboard","http://selfservice-nine.vercel.app/dashboard","https://selfservice-nine.vercel.app:444/dashboard","https://example.com/login","file:///etc/passwd","https://selfservice-nine.vercel.app/api/performance","https://selfservice-nine.vercel.app/%63onnect","https://user@selfservice-nine.vercel.app/memory","https://selfservice-nine.vercel.app/desk","tauri://localhost/reception.html"] {assert!(!allowed_staff(&Url::parse(s).unwrap()),"{s}");}
     }
     #[test]
     fn reception_cannot_open_staff_routes() {

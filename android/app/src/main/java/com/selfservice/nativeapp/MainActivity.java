@@ -89,7 +89,7 @@ public final class MainActivity extends Activity {
         LinearLayout loader = vertical(); loader.setPadding(0,dp(28),0,0);
         ProgressBar p = new ProgressBar(this); loader.addView(p,new LinearLayout.LayoutParams(dp(30),dp(30)));
         TextView msg = text(desk ? "Connecting reception terminal…" : "Opening your workspace…",13,INK,false); loader.addView(msg); splash.addView(loader);
-        TextView version = text((desk ? "SELF SERVICE DESK" : "SELF SERVICE OS")+"   ·   0.9.5",10,Color.GRAY,false); version.setLetterSpacing(0.12f);
+        TextView version = text((desk ? "SELF SERVICE DESK" : "SELF SERVICE OS")+"   ·   "+BuildConfig.VERSION_NAME,10,Color.GRAY,false); version.setLetterSpacing(0.12f);
         FrameLayout.LayoutParams footer = new FrameLayout.LayoutParams(-1,dp(42),Gravity.BOTTOM);
         root.addView(splash,new FrameLayout.LayoutParams(-1,-1)); root.addView(version,footer);
         boolean animate = android.animation.ValueAnimator.areAnimatorsEnabled();
@@ -183,8 +183,8 @@ public final class MainActivity extends Activity {
     }
     private void fail(String message) { failed=true; loadGeneration++; cancelMic(); if(progress!=null)progress.setVisibility(View.GONE); if(errorText!=null)errorText.setText(message); if(failure!=null)failure.setVisibility(View.VISIBLE); }
     private void showMenu(View anchor) {
-        String[] names={"Business dashboard","AI Employee Studio","Voice","Inbox, Office & Sales","Reception management","Sign in","Reconnect"};
-        String[] paths={"/dashboard","/ai?studio=1","/voice","/operations","/desk/manage","/login",null};
+        String[] names={"Business dashboard","AI Employee Studio","Company Knowledge","Employee Actions","Voice Practice","Voice & Personality","Telephone Centre","Operations","Unified Communications","Business Integrations","Customer Memory","Performance & Analytics","Reception Management","Device Centre","Badges & Scan Codes","Sign in","Reconnect"};
+        String[] paths={"/dashboard","/ai","/ai?learning=1","/ai?actions=1","/voice","/voice?regional=1","/voice?phone=1","/operations","/operations?communications=1","/connect","/memory","/performance","/desk/manage","/desk/manage?devices=1","/desk/manage?hardware=1","/login",null};
         PopupMenu menu=new PopupMenu(this,anchor);
         for(int i=0;i<names.length;i++)menu.getMenu().add(0,i,i,names[i]);
         menu.setOnMenuItemClickListener(item->{String p=paths[item.getItemId()]; String url=p==null?(lastSafe==null?RoutePolicy.home(false):lastSafe):RoutePolicy.ORIGIN+p;
