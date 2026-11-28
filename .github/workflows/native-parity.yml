@@ -1,4 +1,4 @@
-name: Native V10.10 parity checks
+name: Native V13.10 parity checks
 on:
   push:
     branches: [main]
