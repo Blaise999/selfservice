@@ -73,7 +73,11 @@ fn main() {
             app.handle().plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))?;
             let enabled = app.autolaunch().is_enabled().unwrap_or(false);
             let startup = CheckMenuItem::with_id(app, "startup", "Launch at sign-in", true, enabled, None::<&str>)?;
-            let home = MenuItem::with_id(app, "home", "Workspace", true, None::<&str>)?;
+            let home = MenuItem::with_id(app, "home", "Home", true, None::<&str>)?;
+            let ada = MenuItem::with_id(app, "ada", "Talk to Ada", true, None::<&str>)?;
+            let activity = MenuItem::with_id(app, "activity", "Activity", true, None::<&str>)?;
+            let discover = MenuItem::with_id(app, "discover", "Discover", true, None::<&str>)?;
+            let workspace_settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
             let employees = MenuItem::with_id(app, "employees", "AI Employee Studio", true, None::<&str>)?;
             let knowledge = MenuItem::with_id(app, "knowledge", "Company Knowledge", true, None::<&str>)?;
             let actions = MenuItem::with_id(app, "actions", "Employee Actions", true, None::<&str>)?;
@@ -97,7 +101,7 @@ fn main() {
             let workforce = Submenu::with_items(app, "Digital Workforce", true, &[&employees,&knowledge,&actions,&voice,&regional,&phone])?;
             let business = Submenu::with_items(app, "Business Operations", true, &[&operations,&communications,&connect,&memory,&performance])?;
             let reception_menu = Submenu::with_items(app, "Reception & Devices", true, &[&desk,&devices,&hardware,&kiosk])?;
-            let workspace = Submenu::with_items(app, "Workspace", true, &[&home,&workforce,&business,&reception_menu])?;
+            let workspace = Submenu::with_items(app, "Workspace", true, &[&home,&ada,&activity,&discover,&workspace_settings,&workforce,&business,&reception_menu])?;
             let settings = Submenu::with_items(app, "Application", true, &[&startup,&reload,&hide,&quit])?;
             #[cfg(not(target_os = "macos"))]
             let menu = Menu::with_items(app, &[&workspace,&settings])?;
@@ -113,14 +117,14 @@ fn main() {
                 let paste = PredefinedMenuItem::paste(app, None)?;
                 let select = PredefinedMenuItem::select_all(app, None)?;
                 let edit = Submenu::with_items(app, "Edit", true, &[&undo,&redo,&sep,&cut,&copy,&paste,&select])?;
-                let mac_workspace = Submenu::with_items(app, "Workspace", true, &[&home,&workforce,&business,&reception_menu,&reload])?;
+                let mac_workspace = Submenu::with_items(app, "Workspace", true, &[&home,&ada,&activity,&discover,&workspace_settings,&workforce,&business,&reception_menu,&reload])?;
                 let window = Submenu::with_items(app, "Window", true, &[&show,&hide,&PredefinedMenuItem::minimize(app,None)?,&PredefinedMenuItem::fullscreen(app,None)?])?;
                 Menu::with_items(app, &[&app_menu,&edit,&mac_workspace,&window])?
             };
             #[cfg(not(target_os = "macos"))]
-            let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&communications,&actions,&performance,&desk,&kiosk,&sep,&startup,&reload,&quit])?;
+            let tray_menu = Menu::with_items(app, &[&show,&home,&ada,&employees,&communications,&actions,&performance,&desk,&kiosk,&sep,&startup,&reload,&quit])?;
             #[cfg(target_os = "macos")]
-            let tray_menu = Menu::with_items(app, &[&show,&home,&employees,&communications,&actions,&performance,&desk,&sep,&startup,&reload,&quit])?;
+            let tray_menu = Menu::with_items(app, &[&show,&home,&ada,&employees,&communications,&actions,&performance,&desk,&sep,&startup,&reload,&quit])?;
             app.set_menu(menu)?;
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Self Service")
@@ -141,6 +145,10 @@ fn main() {
             app.on_menu_event(move |app,event| {
                 match event.id.as_ref() {
                     "home" => navigate(app,"/dashboard"),
+                    "ada" => navigate(app,"/dashboard?view=ada"),
+                    "activity" => navigate(app,"/dashboard?view=activity"),
+                    "discover" => navigate(app,"/dashboard?view=discover"),
+                    "settings" => navigate(app,"/dashboard?view=settings"),
                     "reload" => reconnect(app),
                     "employees" => navigate(app,"/ai"),
                     "knowledge" => navigate(app,"/ai?learning=1"),

@@ -1,6 +1,6 @@
 [package]
 name = "selfservice"
-version = "0.10.10"
+version = "0.13.10"
 edition = "2021"
 description = "Self Service OS desktop client"
 
