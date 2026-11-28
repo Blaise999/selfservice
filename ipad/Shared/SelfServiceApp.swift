@@ -3,7 +3,7 @@ import UIKit
 import WebKit
 
 private let purple = Color(red: 98/255, green: 0, blue: 238/255)
-private let clientVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.10.10"
+private let clientVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.13.10"
 private let ink = Color(red: 23/255, green: 19/255, blue: 29/255)
 
 @main
@@ -123,17 +123,15 @@ struct RootView: View {
         } message: { Text("Unsaved changes on the current page may be lost.") }
     }
     private func startup() async {
-        let start = ContinuousClock.now
         do {
             try await Task.sleep(nanoseconds: 80_000_000)
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.65)) { stage = 1 }
-            try await Task.sleep(nanoseconds: 700_000_000)
+            try await Task.sleep(nanoseconds: 120_000_000)
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.65)) { stage = 2 }
-            try await Task.sleep(nanoseconds: 1_220_000_000)
+            try await Task.sleep(nanoseconds: 150_000_000)
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) { stage = 3 }
-            try await ContinuousClock().sleep(until: start.advanced(by: .seconds(5)))
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.35)) { hideSplash = true }
-            if !reduceMotion { try await Task.sleep(nanoseconds: 350_000_000) }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { hideSplash = true }
+            if !reduceMotion { try await Task.sleep(nanoseconds: 150_000_000) }
             guard !Task.isCancelled else { return }
             started = true
             model.openHome()
@@ -159,7 +157,11 @@ struct RootView: View {
             }.accessibilityIdentifier("staffToolbar")
             Spacer()
             Menu {
-                Button("Workspace", systemImage: "square.grid.2x2") { pendingPath = "/dashboard" }
+                Button("Home", systemImage: "house") { pendingPath = "/dashboard" }
+                Button("Talk to Ada", systemImage: "sparkles") { pendingPath = "/dashboard?view=ada" }
+                Button("Activity", systemImage: "clock") { pendingPath = "/dashboard?view=activity" }
+                Button("Discover", systemImage: "square.grid.2x2") { pendingPath = "/dashboard?view=discover" }
+                Button("Settings", systemImage: "gearshape") { pendingPath = "/dashboard?view=settings" }
                 Section("Digital Workforce") {
                     Button("AI Employee Studio", systemImage: "person.2") { pendingPath = "/ai" }
                     Button("Company Knowledge", systemImage: "book") { pendingPath = "/ai?learning=1" }

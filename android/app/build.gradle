@@ -5,8 +5,8 @@ android {
     defaultConfig {
         minSdk 26
         targetSdk 35
-        versionCode 1010
-        versionName '0.10.10'
+        versionCode 1310
+        versionName '0.13.10'
     }
     buildFeatures { buildConfig true }
     flavorDimensions 'mode'
@@ -29,6 +29,11 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+tasks.named("preBuild") {
+}
+
+// >> GIT_ALL_IN_ONE:preBuildStartApi// << GIT_ALL_IN_ONE:preBuildStartApi
 
 tasks.named("preBuild") {
     dependsOn(rootProject.tasks.named("startApi"))

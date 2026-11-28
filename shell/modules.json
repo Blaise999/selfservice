@@ -1,7 +1,31 @@
 {
-  "version": "0.10.10",
+  "version": "0.13.10",
   "origin": "https://selfservice-nine.vercel.app",
   "modules": [
+    {
+      "id": "ada",
+      "label": "Talk to Ada",
+      "path": "/dashboard?view=ada",
+      "icon": "sparkles"
+    },
+    {
+      "id": "activity",
+      "label": "Activity",
+      "path": "/dashboard?view=activity",
+      "icon": "clock"
+    },
+    {
+      "id": "discover",
+      "label": "Discover",
+      "path": "/dashboard?view=discover",
+      "icon": "square.grid.2x2"
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "path": "/dashboard?view=settings",
+      "icon": "gearshape"
+    },
     {
       "id": "employees",
       "label": "AI Employee Studio",
