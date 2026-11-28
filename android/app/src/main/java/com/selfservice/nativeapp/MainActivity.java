@@ -4,6 +4,11 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.provider.OpenableColumns;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -49,6 +54,9 @@ public final class MainActivity extends Activity {
     private PermissionRequest pendingMic;
     private AlertDialog micDialog;
     private long loadGeneration;
+    private static final int PICK_DOCUMENT = 42;
+    private ValueCallback<Uri[]> pendingDocument;
+    private String documentPage;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -133,6 +141,7 @@ public final class MainActivity extends Activity {
             }
             @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap b) {
                 if (!RoutePolicy.allows(u,desk)) { v.stopLoading(); fail("This page is not available in Self Service."); return; }
+                cancelDocument();
                 if (!failed) loading();
             }
             @Override public void doUpdateVisitedHistory(WebView v,String u,boolean reload) {
@@ -150,6 +159,23 @@ public final class MainActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (!foreground || !RoutePolicy.permitsDocumentImport(v.getUrl(),desk)
+                        || pendingDocument != null || params.isCaptureEnabled()
+                        || params.getMode() != FileChooserParams.MODE_OPEN) {
+                    callback.onReceiveValue(null);
+                    return true;
+                }
+                pendingDocument=callback; documentPage=v.getUrl();
+                Intent picker=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                picker.addCategory(Intent.CATEGORY_OPENABLE);
+                picker.setType("*/*");
+                picker.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/pdf","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","text/plain","text/csv","text/tab-separated-values","text/markdown","text/html"});
+                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try { startActivityForResult(picker,PICK_DOCUMENT); }
+                catch (RuntimeException ex) { cancelDocument(); }
+                return true;
+            }
             @Override public void onPermissionRequest(PermissionRequest r) { runOnUiThread(() -> askMic(r)); }
             @Override public void onPermissionRequestCanceled(PermissionRequest r) { runOnUiThread(() -> { if (pendingMic == r) { pendingMic=null; if(micDialog!=null)micDialog.dismiss(); micDialog=null; } }); }
             @Override public boolean onCreateWindow(WebView v,boolean dialog,boolean gesture,android.os.Message result) { return false; }
@@ -171,10 +197,39 @@ public final class MainActivity extends Activity {
         failure.setVisibility(View.GONE); content.addView(failure,new FrameLayout.LayoutParams(-1,-1));
         applyDeskMode();
     }
+    private void cancelDocument() {
+        ValueCallback<Uri[]> cb=pendingDocument; pendingDocument=null; documentPage=null;
+        if(cb!=null)cb.onReceiveValue(null);
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent result) {
+        super.onActivityResult(requestCode,resultCode,result);
+        if(requestCode!=PICK_DOCUMENT)return;
+        ValueCallback<Uri[]> cb=pendingDocument; String page=documentPage;
+        pendingDocument=null; documentPage=null;
+        if(cb==null)return;
+        Uri uri=result==null?null:result.getData();
+        boolean allowed=resultCode==RESULT_OK&&uri!=null&&"content".equals(uri.getScheme())
+            && result.getClipData()==null&&web!=null&&page!=null&&page.equals(web.getUrl())
+            && RoutePolicy.permitsDocumentImport(page,desk)&&!isFinishing();
+        if(allowed) {
+            try(Cursor cursor=getContentResolver().query(uri,new String[]{OpenableColumns.SIZE,OpenableColumns.DISPLAY_NAME},null,null,null)) {
+                allowed=false;
+                if(cursor!=null&&cursor.moveToFirst()) {
+                    int s=cursor.getColumnIndex(OpenableColumns.SIZE),n=cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    String name=n<0?"":cursor.getString(n);
+                    allowed=s>=0&&!cursor.isNull(s)&&cursor.getLong(s)>0&&cursor.getLong(s)<=2_097_152
+                        &&name!=null&&name.toLowerCase(java.util.Locale.ROOT).matches(".*\\.(pdf|docx|xlsx|txt|csv|tsv|md|html|htm)$");
+                }
+            } catch (RuntimeException ex) { allowed=false; }
+        }
+        cb.onReceiveValue(allowed?new Uri[]{uri}:null);
+        if(resultCode==RESULT_OK&&!allowed)new AlertDialog.Builder(this).setTitle("Document not selected")
+            .setMessage("Choose a supported document with a known size of 2 MB or less.").setPositiveButton("OK",null).show();
+    }
     private String limit(String m) { return m==null?"":m.substring(0,Math.min(500,m.length())); }
     private void load(String url) {
         if (web==null || !RoutePolicy.allows(url,desk)) return;
-        cancelMic(); failed=false; failure.setVisibility(View.GONE); lastSafe=url;
+        cancelMic(); cancelDocument(); failed=false; failure.setVisibility(View.GONE); lastSafe=url;
         loading(); web.stopLoading(); web.loadUrl(url);
     }
     private void loading() {
@@ -220,5 +275,5 @@ public final class MainActivity extends Activity {
     @Override protected void onStop(){backgrounded=true;super.onStop();}
     @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)applyDeskMode();}
     @Override public void onBackPressed(){if(!desk&&web!=null&&web.canGoBack()&&!failed){web.goBack();return;}super.onBackPressed();}
-    @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);cancelMic();if(web!=null){if(content!=null)content.removeView(web);web.destroy();web=null;}super.onDestroy();}
+    @Override protected void onDestroy(){handler.removeCallbacksAndMessages(null);cancelMic();cancelDocument();if(web!=null){if(content!=null)content.removeView(web);web.destroy();web=null;}super.onDestroy();}
 }

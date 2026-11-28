@@ -8,6 +8,12 @@ import Foundation
             expect(RoutePolicy.allows(u, mode: staff), "staff route denied: " + route)
             expect(!RoutePolicy.allows(u, mode: desk), "desk opened staff route: " + route)
         }
+        let report = URL(string: origin + "/performance")!
+        let blob = URL(string: "blob:" + origin + "/11111111-1111-4111-8111-111111111111")!
+        expect(RoutePolicy.permitsReportExport(page: report, blob: blob, mode: staff), "staff CSV denied")
+        expect(!RoutePolicy.permitsReportExport(page: report, blob: blob, mode: desk), "desk CSV allowed")
+        expect(!RoutePolicy.permitsReportExport(page: URL(string: origin + "/memory")!, blob: blob, mode: staff), "wrong page CSV allowed")
+        expect(!RoutePolicy.permitsReportExport(page: report, blob: URL(string: "blob:https://example.com/11111111-1111-4111-8111-111111111111")!, mode: staff), "external blob allowed")
         expect(RoutePolicy.reconnectPath(URL(string: origin + "/ai?actions=1")!) == "/ai?actions=1", "reconnect lost module")
         expect(RoutePolicy.reconnectPath(URL(string: origin + "/auth/confirm?token=fixture")!) == "/dashboard", "replayed auth confirmation")
         expect(RoutePolicy.reconnectPath(URL(string: "https://example.com/memory")!) == "/dashboard", "unsafe reconnect")

@@ -20,6 +20,13 @@ final class RoutePolicy {
                 (desk ? "/desk".equals(path) : STAFF.contains(path));
         } catch (Exception ignored) { return false; }
     }
+    static boolean permitsDocumentImport(String page, boolean desk) {
+        if (desk || !allows(page, false)) return false;
+        try {
+            URI u = new URI(page);
+            return "/ai".equals(u.getRawPath()) && "learning=1".equals(u.getRawQuery()) && u.getRawFragment() == null;
+        } catch (Exception ignored) { return false; }
+    }
     static boolean micOrigin(String raw, String page, boolean desk) {
         if (desk || !allows(page, false)) return false;
         try {

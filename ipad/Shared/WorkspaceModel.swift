@@ -3,7 +3,7 @@ import WebKit
 import UIKit
 
 @MainActor
-final class WorkspaceModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+final class WorkspaceModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     enum State: Equatable { case idle, loading, ready, failed(String) }
     let mode: AppMode
     let webView: WKWebView
@@ -13,6 +13,7 @@ final class WorkspaceModel: NSObject, ObservableObject, WKNavigationDelegate, WK
     private var urlObserver: NSKeyValueObservation?
     private var lastSafeURL: URL?
     private var active = true
+    private var reportDownloads: [ObjectIdentifier: URL] = [:]
 
     init(mode: AppMode) {
         self.mode = mode
@@ -85,6 +86,12 @@ final class WorkspaceModel: NSObject, ObservableObject, WKNavigationDelegate, WK
     }
     func setActive(_ value: Bool) { active = value }
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.shouldPerformDownload {
+            let allowed = active && navigationAction.sourceFrame.isMainFrame &&
+                navigationAction.request.url.map { RoutePolicy.permitsReportExport(page: webView.url, blob: $0, mode: mode) } == true
+            decisionHandler(allowed ? .download : .cancel)
+            return
+        }
         guard let url = navigationAction.request.url,
               navigationAction.targetFrame?.isMainFrame == true,
               RoutePolicy.allows(url, mode: mode) else {
@@ -107,6 +114,49 @@ final class WorkspaceModel: NSObject, ObservableObject, WKNavigationDelegate, WK
             return
         }
         decisionHandler(.allow)
+    }
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
+                  suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        guard active, mode == .staff, webView.url?.path == "/performance",
+              suggestedFilename.lowercased().hasSuffix(".csv"),
+              reportDownloads.isEmpty else { completionHandler(nil); return }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+            let destination = folder.appendingPathComponent("SelfService-performance.csv")
+            reportDownloads[ObjectIdentifier(download)] = destination
+            completionHandler(destination)
+        } catch { completionHandler(nil) }
+    }
+    func downloadDidFinish(_ download: WKDownload) {
+        guard let file = reportDownloads.removeValue(forKey: ObjectIdentifier(download)) else { return }
+        let folder = file.deletingLastPathComponent()
+        guard active, mode == .staff, webView.url?.path == "/performance",
+              let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
+              let size = attributes[.size] as? NSNumber, size.intValue <= 1_048_576,
+              let root = webView.window?.rootViewController else {
+            try? FileManager.default.removeItem(at: folder)
+            return
+        }
+        var presenter = root
+        while let next = presenter.presentedViewController { presenter = next }
+        guard presenter.view.window != nil, !(presenter is UIAlertController) else {
+            try? FileManager.default.removeItem(at: folder)
+            return
+        }
+        let share = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        share.popoverPresentationController?.sourceView = webView
+        share.popoverPresentationController?.sourceRect = CGRect(x: webView.bounds.midX, y: webView.bounds.midY, width: 1, height: 1)
+        share.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: folder) }
+        presenter.present(share, animated: true)
+    }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        if let file = reportDownloads.removeValue(forKey: ObjectIdentifier(download)) {
+            try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+        }
     }
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         state = .loading

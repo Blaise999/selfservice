@@ -33,6 +33,17 @@ enum RoutePolicy {
         guard path.hasPrefix("/"), let u = URL(string: origin + path), allows(u, mode: mode) else { return nil }
         return u
     }
+    static func permitsReportExport(page: URL?, blob: URL, mode: AppMode) -> Bool {
+        guard mode == .staff, let page, allows(page, mode: .staff),
+              page.path == "/performance",
+              blob.scheme == "blob",
+              let c = URLComponents(string: String(blob.absoluteString.dropFirst(5))),
+              c.scheme == "https", c.host == host, (c.port == nil || c.port == 443),
+              c.user == nil, c.password == nil, c.query == nil, c.fragment == nil,
+              c.path.hasPrefix("/"), c.percentEncodedPath == c.path,
+              UUID(uuidString: String(c.path.dropFirst())) != nil else { return false }
+        return true
+    }
     static func reconnectPath(_ url: URL?) -> String {
         guard let url, allows(url, mode: .staff), url.path != "/auth/confirm",
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return "/dashboard" }

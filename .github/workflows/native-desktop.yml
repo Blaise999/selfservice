@@ -65,8 +65,8 @@ jobs:
       - run: npm test
       - run: npm run icons
       - run: cargo test --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
-      - name: Build macOS development DMG
-        run: npm run tauri -- build --target ${{ matrix.target }} --bundles app,dmg
+      - name: Build macOS development application
+        run: npm run tauri -- build --target ${{ matrix.target }} --bundles app
         env:
           APPLE_SIGNING_IDENTITY: '-'
       - name: Validate application bundle
@@ -77,9 +77,23 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$APP/Contents/Info.plist"
           file "$APP/Contents/MacOS/selfservice"
           codesign --verify --deep --strict "$APP"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")" = "0.10.10"
+          mkdir -p build/native
+          ditto -c -k --sequesterRsrc --keepParent "$APP" build/native/SelfService-macOS-app.zip
+      - name: Create and verify noninteractive DMG
+        run: |
+          set -euo pipefail
+          APP="src-tauri/target/${{ matrix.target }}/release/bundle/macos/Self Service.app"
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+          ditto "$APP" "$STAGE/Self Service.app"
+          ln -s /Applications "$STAGE/Applications"
+          hdiutil create -volname "Self Service" -srcfolder "$STAGE" -format UDZO -ov build/native/SelfService-0.10.10-${{ matrix.arch }}.dmg
+          hdiutil verify build/native/SelfService-0.10.10-${{ matrix.arch }}.dmg
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: selfservice-macos-${{ matrix.arch }}-0.10.10-development
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          path: build/native/*
           if-no-files-found: error
           retention-days: 14

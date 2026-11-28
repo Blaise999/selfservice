@@ -10,6 +10,10 @@ public class PolicyTest {
         for(String u:new String[]{o,o+"/",o+"/%64esk",o+"/api/v4/workspace","http://"+RoutePolicy.HOST+"/desk","https://"+RoutePolicy.HOST+".evil.test/desk","https://"+RoutePolicy.HOST+":444/desk","https://user@"+RoutePolicy.HOST+"/desk","file:///desk","javascript:alert(1)",null}){
             check(!RoutePolicy.allows(u,true),"Unsafe desk route "+u);check(!RoutePolicy.allows(u,false),"Unsafe staff route "+u);
         }
+        check(RoutePolicy.permitsDocumentImport(o+"/ai?learning=1",false),"Import denied");
+        check(!RoutePolicy.permitsDocumentImport(o+"/ai?learning=1",true),"Desk import allowed");
+        check(!RoutePolicy.permitsDocumentImport(o+"/ai?actions=1",false),"Wrong module import allowed");
+        check(!RoutePolicy.permitsDocumentImport("https://example.com/ai?learning=1",false),"External import allowed");
         check(RoutePolicy.micOrigin(o+"/",o+"/voice",false),"Staff mic denied");
         check(!RoutePolicy.micOrigin(o+"/",o+"/voice",true),"Desk mic allowed");
         check(!RoutePolicy.micOrigin(o+"/",o+"/dashboard",false),"Wrong page mic allowed");
