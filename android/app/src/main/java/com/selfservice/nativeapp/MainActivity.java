@@ -103,16 +103,16 @@ public final class MainActivity extends Activity {
         boolean animate = android.animation.ValueAnimator.areAnimatorsEnabled();
         brand.setAlpha(animate?0:1); tagline.setAlpha(0); loader.setAlpha(0);
         if (animate) brand.animate().alpha(1).setDuration(650).start();
-        handler.postDelayed(() -> tagline.animate().alpha(1).setDuration(animate?650:0).start(),700);
-        handler.postDelayed(() -> loader.animate().alpha(1).setDuration(animate?400:0).start(),2000);
+        handler.postDelayed(() -> tagline.animate().alpha(1).setDuration(animate?650:0).start(),80);
+        handler.postDelayed(() -> loader.animate().alpha(1).setDuration(animate?400:0).start(),150);
         handler.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) return;
-            splash.animate().alpha(0).setDuration(animate?350:0).withEndAction(() -> {
+            splash.animate().alpha(0).setDuration(animate?150:0).withEndAction(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 root.removeAllViews(); started = true; createWorkspace(); load(RoutePolicy.home(desk));
                 if (!foreground) cover();
             }).start();
-        },5000);
+        },450);
     }
     private void createWorkspace() {
         workspace = new LinearLayout(this); workspace.setOrientation(LinearLayout.VERTICAL); workspace.setBackgroundColor(Color.WHITE);
@@ -238,8 +238,8 @@ public final class MainActivity extends Activity {
     }
     private void fail(String message) { failed=true; loadGeneration++; cancelMic(); if(progress!=null)progress.setVisibility(View.GONE); if(errorText!=null)errorText.setText(message); if(failure!=null)failure.setVisibility(View.VISIBLE); }
     private void showMenu(View anchor) {
-        String[] names={"Business dashboard","AI Employee Studio","Company Knowledge","Employee Actions","Voice Practice","Voice & Personality","Telephone Centre","Operations","Unified Communications","Business Integrations","Customer Memory","Performance & Analytics","Reception Management","Device Centre","Badges & Scan Codes","Sign in","Reconnect"};
-        String[] paths={"/dashboard","/ai","/ai?learning=1","/ai?actions=1","/voice","/voice?regional=1","/voice?phone=1","/operations","/operations?communications=1","/connect","/memory","/performance","/desk/manage","/desk/manage?devices=1","/desk/manage?hardware=1","/login",null};
+        String[] names={"Home","Talk to Ada","Activity","Discover","Settings","AI Employee Studio","Company Knowledge","Employee Actions","Voice Practice","Voice & Personality","Telephone Centre","Operations","Unified Communications","Business Integrations","Customer Memory","Performance & Analytics","Reception Management","Device Centre","Badges & Scan Codes","Sign in","Reconnect"};
+        String[] paths={"/dashboard","/dashboard?view=ada","/dashboard?view=activity","/dashboard?view=discover","/dashboard?view=settings","/ai","/ai?learning=1","/ai?actions=1","/voice","/voice?regional=1","/voice?phone=1","/operations","/operations?communications=1","/connect","/memory","/performance","/desk/manage","/desk/manage?devices=1","/desk/manage?hardware=1","/login",null};
         PopupMenu menu=new PopupMenu(this,anchor);
         for(int i=0;i<names.length;i++)menu.getMenu().add(0,i,i,names[i]);
         menu.setOnMenuItemClickListener(item->{String p=paths[item.getItemId()]; String url=p==null?(lastSafe==null?RoutePolicy.home(false):lastSafe):RoutePolicy.ORIGIN+p;

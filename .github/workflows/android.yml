@@ -1,4 +1,4 @@
-name: Android V10.10 preview
+name: Android V13.10 preview
 on:
   push:
     branches: [main]
@@ -50,7 +50,7 @@ jobs:
             "$TOOLS/apksigner" verify --verbose "$APK"
             "$TOOLS/aapt" dump badging "$APK" > "build/$MODE-badging.txt"
             "$TOOLS/aapt" dump permissions "$APK" > "build/$MODE-permissions.txt"
-            cp "$APK" "build/apks/selfservice-$MODE-0.10.10-debug.apk"
+            cp "$APK" "build/apks/selfservice-$MODE-0.13.10-debug.apk"
           done
           grep -F "package: name='com.selfservice.os.android'" build/staff-badging.txt
           grep -F "package: name='com.selfservice.desk.android'" build/desk-badging.txt
@@ -58,7 +58,7 @@ jobs:
           if grep -F "android.permission.RECORD_AUDIO" build/desk-permissions.txt; then exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: selfservice-android-apks-0.10.10
+          name: selfservice-android-apks-0.13.10
           path: android/build/apks/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -81,7 +81,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: selfservice-android-smoke-0.10.10
+          name: selfservice-android-smoke-0.13.10
           path: android/build/smoke/
           if-no-files-found: warn
           retention-days: 14
